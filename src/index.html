@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-size="1" data-contrast="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneBar — equivalent fractions in one file, with no signal</title>
+<meta name="description" content="A twelve-minute fractions lesson in a single HTML file: no account, no server, no network requests, works on a shared older phone.">
+<meta name="theme-color" content="#fbfaf7">
+<style>%%STYLES%%</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the lesson</a>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"></span>OneBar</div>
+  <div class="meta">
+    <span>Whole lesson: <b>%%SIZEKB%% KB</b></span>
+    <span>Network requests since opening: <b id="requests">0</b></span>
+    <span>No account · no server · works offline</span>
+  </div>
+</header>
+<div class="wrap">
+  <main id="main" tabindex="-1"></main>
+  <section class="worksheet" id="worksheet" aria-label="Printable worksheet"></section>
+</div>
+<noscript>
+  <div class="wrap"><div class="card"><h1>OneBar</h1>
+  <p>This lesson needs JavaScript for the questions. The printable worksheet below is plain HTML and works without it.</p></div></div>
+</noscript>
+<script>%%LESSON%%</script>
+<script>%%LOGIC%%</script>
+<script>%%APP%%</script>
+</body>
+</html>
