@@ -138,7 +138,7 @@ button.primary {
   font-weight: 700;
 }
 button.primary:hover { filter: brightness(1.08); }
-button[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.tools button[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
 
 .options { display: grid; gap: 10px; margin: 14px 0 4px; }
 .option {
@@ -635,8 +635,7 @@ var OneBarLogic = (function () {
       '<div class="options" role="group" aria-labelledby="prompt">';
     for (var i = 0; i < item.options.length; i++) {
       var o = item.options[i];
-      out += '<button class="option" data-act="opt" data-opt="' + esc(o.id) + '"' +
-        (ui.selected === o.id ? ' aria-pressed="true"' : "") + ">" +
+      out += '<button class="option" data-act="opt" data-opt="' + esc(o.id) + '">' +
         '<span class="key" aria-hidden="true">' + (i + 1) + "</span>" +
         '<span class="label">' + renderLabel(o.label) + "</span></button>";
     }

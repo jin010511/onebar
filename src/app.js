@@ -103,8 +103,7 @@
       '<div class="options" role="group" aria-labelledby="prompt">';
     for (var i = 0; i < item.options.length; i++) {
       var o = item.options[i];
-      out += '<button class="option" data-act="opt" data-opt="' + esc(o.id) + '"' +
-        (ui.selected === o.id ? ' aria-pressed="true"' : "") + ">" +
+      out += '<button class="option" data-act="opt" data-opt="' + esc(o.id) + '">' +
         '<span class="key" aria-hidden="true">' + (i + 1) + "</span>" +
         '<span class="label">' + renderLabel(o.label) + "</span></button>";
     }

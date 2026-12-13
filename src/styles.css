@@ -130,7 +130,7 @@ button.primary {
   font-weight: 700;
 }
 button.primary:hover { filter: brightness(1.08); }
-button[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.tools button[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
 
 .options { display: grid; gap: 10px; margin: 14px 0 4px; }
 .option {
