@@ -564,15 +564,18 @@ var OneBarLogic = (function () {
     });
   }
 
+  /* Visual fraction only: every caller adds the spoken text itself, so a button's
+   * accessible name never depends on how a screen reader treats spans. */
   function frac(n, d) {
-    return '<span class="fraction" role="img" aria-label="' + n + " over " + d + '">' +
+    return '<span class="fraction" aria-hidden="true">' +
       '<span class="num">' + n + "</span><span class=\"den\">" + d + "</span></span>";
   }
 
-  /* "2/6" -> stacked fraction, "6" -> plain number */
+  /* "2/6" -> stacked fraction plus the words "2 over 6"; "6" -> plain number */
   function renderLabel(label) {
     var m = /^(\d+)\s*\/\s*(\d+)$/.exec(label);
-    return m ? frac(m[1], m[2]) : esc(label);
+    if (!m) return esc(label);
+    return '<span class="sr-only">' + m[1] + " over " + m[2] + "</span>" + frac(m[1], m[2]);
   }
 
   function steps() {
@@ -602,7 +605,7 @@ var OneBarLogic = (function () {
       cells += '<span class="cell' + (k < c.shaded ? " on" : "") + '"></span>';
     }
     var chain = [];
-    for (k = 0; k <= i; k++) chain.push(frac(cuts[k].shaded, cuts[k].pieces));
+    for (k = 0; k <= i; k++) chain.push(renderLabel(cuts[k].shaded + "/" + cuts[k].pieces));
     var more = i < cuts.length - 1
       ? '<button class="primary" data-act="cut">Cut every piece in two</button>'
       : '<button class="primary" data-act="start">Start the guided questions</button>';
