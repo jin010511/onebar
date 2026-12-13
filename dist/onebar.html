@@ -419,9 +419,8 @@ var OneBarLogic = (function () {
       if (x < 0) return null;
       v += x * Math.pow(32, i);
     }
-    var s = unpack(v);
-    if (s.stage > 2) return null;
-    return s;
+    /* stage 3 is the finished lesson, so 0..3 are all real states */
+    return unpack(v);
   }
 
   function blank() {

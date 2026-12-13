@@ -172,7 +172,8 @@ def test_carry_code_is_five_chars_and_round_trips(js) -> None:
         var states = [
           OneBarLogic.blank(),
           {stage: 2, item: 4, correct: 5, wrong: 2, hints: 1, size: 3, contrast: 1},
-          {stage: 1, item: 2, correct: 2, wrong: 1, hints: 0, size: 0, contrast: 0}
+          {stage: 1, item: 2, correct: 2, wrong: 1, hints: 0, size: 0, contrast: 0},
+          {stage: 3, item: 0, correct: 8, wrong: 1, hints: 0, size: 1, contrast: 0}
         ];
         var out = states.map(function (s) {
           var c = OneBarLogic.encode(s);
@@ -184,11 +185,12 @@ def test_carry_code_is_five_chars_and_round_trips(js) -> None:
     import json
 
     out = json.loads(js.eval("JSON.stringify(out)"))
-    assert [o["len"] for o in out] == [5, 5, 5]
+    assert [o["len"] for o in out] == [5, 5, 5, 5]
     for o in out:
         assert o["back"] is not None
     assert out[1]["back"] == {"stage": 2, "item": 4, "correct": 5, "wrong": 2, "hints": 1, "size": 3, "contrast": 1}
     assert out[2]["back"]["size"] == 0
+    assert out[3]["back"]["stage"] == 3
 
 
 def test_carry_code_rejects_typos(js) -> None:
