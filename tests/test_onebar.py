@@ -35,6 +35,11 @@ def html() -> str:
     return DIST.read_text(encoding="utf-8")
 
 
+@pytest.fixture(scope="module")
+def app() -> str:
+    return (SRC / "app.js").read_text(encoding="utf-8")
+
+
 # ---------------------------------------------------------------- build budget
 def test_single_file_without_network(html: str) -> None:
     assert not re.search(r'(?:src|href)\s*=\s*["\']https?:', html)
@@ -260,3 +265,83 @@ def test_controls_are_real_buttons(html: str) -> None:
     assert "onclick=" not in html
     # keyboard shortcut documented on screen
     assert "press 1–4" in app
+
+
+# ------------------------------------------------- promise vs implementation
+def test_worked_example_is_rendered(js, html: str) -> None:
+    """The story says Guided has a worked example; the screen has to show it."""
+    app = (SRC / "app.js").read_text(encoding="utf-8")
+    assert "LESSON.worked" in app and "workedHtml" in app
+    assert js.eval("LESSON.worked.steps.length") == 4
+    # the four steps reach the built file through the lesson data
+    assert "3 was multiplied by 2 to become 6." in html
+    assert "worked-next" in app and "workedStep" in app
+
+
+def test_every_item_that_can_show_a_bar_has_one(js) -> None:
+    """A visual model on the items where a bar can carry the idea."""
+    js.eval("var _bars = LESSON.items.filter(function (i) { return i.stem && i.answer; }).map(function (i) { return i.id; });")
+    import json
+
+    ids = json.loads(js.eval("JSON.stringify(_bars)"))
+    assert ids == ["g1", "g2", "p1", "p2", "p3", "p5"]
+    js.eval(
+        "var _bad = LESSON.items.filter(function (i) {"
+        " if (!i.stem) return false;"
+        " return i.answer.shaded * i.stem.pieces !== i.stem.shaded * i.answer.pieces;"
+        "}).map(function (i) { return i.id; });"
+    )
+    assert json.loads(js.eval("JSON.stringify(_bad)")) == []
+
+
+def test_summary_does_not_overclaim(html: str) -> None:
+    app = (SRC / "app.js").read_text(encoding="utf-8")
+    # the old wording claimed a first-time score it could not compute
+    assert "answered correctly first time" not in app
+    assert "First pick right on" in app
+    assert "Restored from a carry code" in app
+
+
+# -------------------------------------------------------------- live regions
+def test_one_live_region_that_survives_rerender(html: str, app: str) -> None:
+    assert 'id="status" role="status" aria-live="polite"' in html
+    # the card with feedback is plain content now, so nothing is announced twice
+    assert 'class="feedback sr-only"' not in app
+    assert "setStatus" in app
+
+
+def test_focus_moves_with_the_lesson(app: str) -> None:
+    assert 'ui.focus = "next"' in app and 'ui.focus = "feedback"' in app and 'ui.focus = "prompt"' in app
+    assert 'id="prompt" tabindex="-1"' in app
+
+
+# ----------------------------------------------------------- reading options
+def test_dark_screen_and_forced_colours(html: str) -> None:
+    assert "prefers-color-scheme: dark" in html
+    assert 'html[data-theme="dark"]' in html
+    assert "forced-colors: active" in html
+    assert "data-act=\"theme\"" in (SRC / "app.js").read_text(encoding="utf-8")
+
+
+def test_answer_options_advertise_their_keys(app: str) -> None:
+    assert 'aria-keyshortcuts' in app
+
+
+def test_speech_failure_is_explained(app: str) -> None:
+    assert "no speech voice installed" in app
+    assert "voicesReady" in app
+
+
+# --------------------------------------------------------- printable support
+def test_worksheet_prints_with_and_without_javascript(html: str, js) -> None:
+    assert html.count('class="ws-q"') == 8
+    assert html.count("<tr><td><b>") == 8
+    assert 'id="worksheet"' in html
+    noscript = html.split("<noscript>")[1].split("</noscript>")[0]
+    assert 'class="ws-q"' not in noscript          # the sheet is real DOM, not a copy
+    assert ".worksheet { display: block; }" in noscript
+    assert "Answer key (teacher copy)" in html
+    # printed layout hides the interactive screen
+    printed = re.sub(r"\s+", "", html)
+    assert "@mediaprint{" in printed
+    assert "#main" in printed.split("@mediaprint{")[1].split("}}")[0]

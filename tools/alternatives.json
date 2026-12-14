@@ -1,0 +1,62 @@
+{
+  "measured_at": "2026-12-14 16:39 UTC",
+  "link": "400 kbps down / 400 kbps up / 400 ms RTT (Chrome DevTools throttling, Chromium 160 headless)",
+  "onebar": {
+    "bytes": 32495,
+    "kilobytes": 32,
+    "requests": 0,
+    "load_s": 0.17,
+    "time_to_answered_question_s": 0.22,
+    "dom_nodes": 85
+  },
+  "alternatives": [
+    {
+      "url": "https://www.khanacademy.org/math/cc-fourth-grade-math/comparing-fractions-and-equivalent-fractions/imp-equivalent-fractions-2/v/equivalent-amount-of-pizza",
+      "dom_interactive_s": 1.03,
+      "window_s": 9.04,
+      "title": "Khan Academy",
+      "visible_chars": 0,
+      "bytes": 265534,
+      "kilobytes": 259,
+      "requests": 11,
+      "failed": 0,
+      "name": "Khan Academy — equivalent amount of pizza (video lesson)"
+    },
+    {
+      "url": "https://www.bbc.co.uk/bitesize/topics/zsxhfg8",
+      "dom_interactive_s": 1.15,
+      "window_s": 9.16,
+      "title": "Fractions - KS3 Maths - BBC Bitesize",
+      "visible_chars": 1289,
+      "bytes": 240998,
+      "kilobytes": 235,
+      "requests": 51,
+      "failed": 0,
+      "name": "BBC Bitesize — Fractions (KS3 topic lesson)"
+    },
+    {
+      "url": "https://www.ixl.com/math/grade-4/identify-equivalent-fractions",
+      "dom_interactive_s": 59.18,
+      "window_s": 67.18,
+      "title": "IXL | Identify equivalent fractions | 4th grade math",
+      "visible_chars": 708,
+      "bytes": 2871006,
+      "kilobytes": 2804,
+      "requests": 186,
+      "failed": 0,
+      "name": "IXL — Identify equivalent fractions (grade 4 practice)"
+    },
+    {
+      "url": "https://www.mathsisfun.com/fractions.html",
+      "dom_interactive_s": 1.87,
+      "window_s": 9.87,
+      "title": "Fractions",
+      "visible_chars": 2967,
+      "bytes": 327498,
+      "kilobytes": 320,
+      "requests": 33,
+      "failed": 0,
+      "name": "Math is Fun — Fractions (reference lesson)"
+    }
+  ]
+}

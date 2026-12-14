@@ -1,12 +1,15 @@
 /* OneBar lesson data — equivalent fractions.
  * All content is plain data so the build can inline it into one HTML file.
  * Every wrong option carries the misconception it represents and the hint that answers it.
+ * `stem`/`answer` are the two bars drawn next to the question; `key` is the line a
+ * teacher reads on the printed answer key.
  */
 var LESSON = {
   id: "equivalent-fractions",
   title: "Equivalent fractions",
   goal: "Decide when two fractions are the same amount, and make an equivalent fraction on purpose.",
   minutes: 12,
+  standard: "One standard, one task: CCSS 4.NF.A.1 — explain why a/b is equivalent to (n×a)/(n×b).",
   stages: ["Concept", "Guided", "Practice"],
   concept: {
     heading: "Cut the pieces, keep the amount",
@@ -22,6 +25,8 @@ var LESSON = {
   },
   worked: {
     heading: "Watch one that works",
+    lead: "Before you answer, watch the rule used once. Press Next step.",
+    bars: [{ pieces: 3, shaded: 1 }, { pieces: 6, shaded: 2 }],
     steps: [
       "We want 1/3 written with 6 on the bottom.",
       "3 was multiplied by 2 to become 6.",
@@ -33,6 +38,8 @@ var LESSON = {
     {
       id: "g1", stage: 1,
       prompt: "Which fraction is equivalent to 1/3?",
+      stem: { pieces: 3, shaded: 1 }, answer: { pieces: 6, shaded: 2 },
+      key: "2/6 — multiply 1 and 3 by 2.",
       options: [
         { id: "a", label: "2/6", ok: true },
         { id: "b", label: "2/3", hint: "You multiplied the top by 2 but left the bottom at 3. Both numbers have to be multiplied by the same amount: 1×2 / 3×2 = 2/6." },
@@ -43,6 +50,8 @@ var LESSON = {
     {
       id: "g2", stage: 1,
       prompt: "Fill the missing number: 2/5 = ?/15",
+      stem: { pieces: 5, shaded: 2 }, answer: { pieces: 15, shaded: 6 },
+      key: "6 — multiply 2 and 5 by 3.",
       options: [
         { id: "a", label: "6", ok: true },
         { id: "b", label: "4", hint: "You multiplied the bottom by 3 (5 → 15) but the top by 2. Use the same number on top: 2 × 3 = 6." },
@@ -53,6 +62,7 @@ var LESSON = {
     {
       id: "g3", stage: 1,
       prompt: "Which pair is equivalent?",
+      key: "3/4 and 9/12 — both numbers multiplied by 3.",
       options: [
         { id: "a", label: "3/4 and 9/12", ok: true },
         { id: "b", label: "2/3 and 4/9", hint: "The top doubled but the bottom stayed the same size step. 2/3 = 4/6, not 4/9." },
@@ -63,6 +73,8 @@ var LESSON = {
     {
       id: "p1", stage: 2,
       prompt: "Fill the missing number: 3/4 = ?/8",
+      stem: { pieces: 4, shaded: 3 }, answer: { pieces: 8, shaded: 6 },
+      key: "6 — multiply 3 and 4 by 2.",
       options: [
         { id: "a", label: "6", ok: true },
         { id: "b", label: "5", hint: "Adding 1 to each number is not the same as multiplying. 4 → 8 is ×2, so 3 → 6." },
@@ -73,6 +85,8 @@ var LESSON = {
     {
       id: "p2", stage: 2,
       prompt: "Which fraction is equivalent to 6/8?",
+      stem: { pieces: 8, shaded: 6 }, answer: { pieces: 4, shaded: 3 },
+      key: "3/4 — divide 6 and 8 by 2.",
       options: [
         { id: "a", label: "3/4", ok: true },
         { id: "b", label: "12/8", hint: "Only the top doubled, so this fraction is twice as big. Both numbers divide or multiply together." },
@@ -83,6 +97,8 @@ var LESSON = {
     {
       id: "p3", stage: 2,
       prompt: "Fill the missing number: 5/6 = ?/12",
+      stem: { pieces: 6, shaded: 5 }, answer: { pieces: 12, shaded: 10 },
+      key: "10 — multiply 5 and 6 by 2.",
       options: [
         { id: "a", label: "10", ok: true },
         { id: "b", label: "11", hint: "6 → 12 is ×2, not +6. The top must also be doubled, not increased by 6." },
@@ -93,6 +109,7 @@ var LESSON = {
     {
       id: "p4", stage: 2,
       prompt: "Which one is NOT equivalent to 1/2?",
+      key: "5/8 — 8 ÷ 2 = 4, but 5 is not 2 × 4.",
       options: [
         { id: "a", label: "3/6", ok: false, hint: "" },
         { id: "b", label: "5/10", ok: false, hint: "" },
@@ -107,6 +124,8 @@ var LESSON = {
     {
       id: "p5", stage: 2,
       prompt: "Fill the missing number: 2/3 = 8/?",
+      stem: { pieces: 3, shaded: 2 }, answer: { pieces: 12, shaded: 8 },
+      key: "12 — multiply 2 and 3 by 4.",
       options: [
         { id: "a", label: "12", ok: true },
         { id: "b", label: "9", hint: "8 came from 2 × 4, so the bottom is 3 × 4 = 12, not 3 × 3." },

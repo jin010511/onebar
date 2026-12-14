@@ -1,110 +1,120 @@
-# Devpost submission draft — AccessED Hacks 2026
+# Devpost 제출 문안 — AccessED Hacks 2026 (OneBar) · 2026-12-15 개정판
 
-Event: <https://accessed-hacks.devpost.com/> · Challenge ID 31795 · registered 2026-12-13 18:52 KST (Working solo)
-Deadline: 2026-12-20 17:00 EST = **2026-12-21 07:00 KST**
+- 대회: <https://accessed-hacks.devpost.com/> · Challenge ID 31795 · Working solo
+- 마감: 2026-12-20 17:00 EST = **2026-12-21 07:00 KST**
+- 프로젝트: <https://devpost.com/software/onebar> (2026-12-13 19:24 KST 제출 → 2026-12-15 재제출)
+- 심사: 4항목 × 1~5점 동일 비중(총 20점). Barrier Removed → Learning Value → 비교심사 순으로 타이브레이크
+- 이번 판의 변경점: 약속-구현 불일치(worked example) 수정, 막대 시각 모델, 포커스·낭독 관리, 다크/고대비,
+  교사용 답안, 실측 비교표, 검증 수치, 2분 자막 영상 + 대본, 3:2 스크린샷 8장
 
-## Project fields
+---
 
-**Project name:** OneBar
+## Devpost 필드 값 (그대로 붙여넣기)
 
-**Tagline (max ~60):** A whole fractions lesson in one 32 KB file that works with no signal.
+### Project name / Elevator pitch
 
-**What it does (short):** OneBar is a twelve-minute lesson on equivalent fractions that is a single
-32 KB HTML file. It opens from a download with no connection, no account and no install, makes zero
-network requests while it runs, resumes where the learner stopped after someone else closes the
-browser, and moves to another phone with a five-character carry code. Every wrong answer names the
-misconception behind it. It also prints as a worksheet, for when there is no phone or power at all.
+**Name:** `OneBar`
 
-## About the project (long description)
+**Pitch:**
+A whole fractions lesson in one 48 KB file: opens with no signal, no account and zero network requests, and keeps a learner's place with a five-character carry code.
 
-### Inspiration
+### Try it out links
 
-The learner I had in mind is 12 and shares one four-year-old Android phone with two younger siblings.
-The phone sits on the kitchen shelf, the prepaid plan is about 250 MB a month, and there is usually no
-signal at home in the evening. The fractions help she is pointed to is a video lesson on a free course
-site: tens of megabytes, a steady connection, and a tab that gets killed when the phone changes hands.
+- Live: `https://jin010511.github.io/onebar/`
+- Source: `https://github.com/jin010511/onebar`
+- Single file to download: `https://github.com/jin010511/onebar/blob/main/dist/onebar.html`
+- Video (2:08, captioned, silent): `https://github.com/jin010511/onebar/blob/main/demo/onebar-demo.mp4`
+- Captions: `https://github.com/jin010511/onebar/blob/main/demo/onebar-demo.vtt`
+- Transcript: `https://github.com/jin010511/onebar/blob/main/demo/transcript.md`
 
-Her question — *when are two fractions the same amount?* — fits in 32 KB. The lesson never did, because
-it was packaged for a connection she does not have.
+### About the project (본문)
 
-### What it does
+**Try it in 30 seconds**
 
-* A concept step where one bar splits in two, twice: 1/2 = 2/4 = 4/8 = 8/16. The learner sees that
-  multiplying top and bottom changes the number of pieces, not the amount.
-* Three guided questions with a worked example, then five practice questions, including one
-  "which is *not* equivalent" item that has to be read carefully.
-* Every wrong option carries the misconception it represents ("you multiplied the top but not the
-  bottom") and answers that misconception instead of revealing the answer.
-* A five-character carry code with a checksum packs progress, score and reading settings, so a
-  half-finished lesson can be written on paper or sent in one SMS and continued on another phone.
-  A mistyped code is rejected rather than silently restoring the wrong place.
-* Reading tools: four text sizes, high-contrast mode, read-aloud using the phone's own voice engine
-  (nothing downloaded), full keyboard use (Tab/Enter, or 1–4 to answer), visible focus, screen-reader
-  labels, reduced motion.
-* A printable worksheet generated from the same questions.
+Open the live link. Press *Cut every piece in two* twice, then *Start the guided questions*. Answer with the keys 1–4 or by touch. Choose a wrong one on purpose: the page answers the mistake, not the question. To check the offline claim yourself, save the page, turn the data off, open the saved file — the header counter stays at 0 network requests.
 
-### Before and after, measured
+**The learner and the barrier**
 
-| | Video lesson + online quiz | OneBar |
+The learner I had in mind is 12 and shares one four-year-old Android phone with two younger siblings. The phone sits on the kitchen shelf, the prepaid plan is about 250 MB a month, and there is usually no signal at home in the evening. The fractions help she is pointed to is a free online lesson: hundreds of kilobytes to megabytes, a steady connection, and a tab that gets killed when the phone changes hands.
+
+Her question — *when are two fractions the same amount?* — fits in 48 KB. The lesson never did, because it was packaged for a connection she does not have.
+
+**Before and after, measured**
+
+I loaded four public free fractions lessons and OneBar on the same throttled link (400 kbps, 400 ms latency, Chromium 160, 390×844, first visit, empty cache) and counted the bytes and requests each one actually made. Date: 2026-12-15. Script and raw JSON are in the repository (`tools/benchmark_alternatives.py`, `tools/alternatives.json`).
+
+| | Bytes to start | Requests |
 | --- | --- | --- |
-| Bytes to start | tens of MB; our own reference clip (60 s, 720p, 1 Mbps) is ~7.5 MB, about 240× this whole lesson | **32,289 bytes**, once |
-| Network requests after opening | many, every visit | **0** — the build fails if any external reference exists, and the page shows a live request counter |
-| Browser closed by a sibling | restart the video | resume at the same question |
-| Move to another phone | sign in or start over | five-character carry code |
-| No phone or no power | nothing | printed worksheet |
+| Khan Academy — equivalent amount of pizza | 259 KB | 11 |
+| BBC Bitesize — Fractions (KS3) | 235 KB | 51 |
+| Math is Fun — Fractions | 320 KB | 33 |
+| IXL — identify equivalent fractions (grade 4) | 2,804 KB | 186 |
+| **OneBar** | **48 KB, once** | **0** |
 
-### How it was built
+OneBar showed an answerable question 0.2 s after the file opened, with no network at all; IXL needed 59 s to reach an interactive state on the same link. After the file is saved, the phone makes no requests at all — not on the first visit, not on the tenth.
 
-No framework, no web font, no image files, no audio files: the fraction diagrams are styled `div`s,
-the audio is the device's own text-to-speech. `build.py` inlines the five source files into one HTML
-document, iterates until the printed file size is exact, and fails if the output exceeds 160 KB,
-contains an external reference, or leaves a placeholder behind. `src/logic.js` is a pure state machine
-(answers, scoring, carry code) so it can be tested headless.
+**What it does**
 
-### Challenges
+- **Concept step.** One bar splits in two, twice: 1/2 = 2/4 = 4/8 = 8/16. The learner sees that multiplying top and bottom changes the number of pieces, not the amount.
+- **Worked example.** The rule used once on the same bar, one step at a time, before any question is asked.
+- **Guided (3 questions), then practice (5).** Every fraction question carries its own bar, including one "which is *not* equivalent" item that has to be read carefully.
+- **A wrong choice is diagnosed.** Each wrong option carries the misconception it represents ("you multiplied the top but not the bottom") and answers that misconception instead of revealing the answer. The learner stays on the question until they fix it.
+- **A right answer is shown, not just scored.** The two bars are put side by side (6/8 = 3/4) before moving on.
+- **An honest score.** The summary reports first picks that were right and how many wrong picks there were — not an inflated "correct" count. A lesson restored from a carry code says so instead.
+- **Carry code.** Progress, score and reading settings pack into five characters (JA21C style) with a checksum, so a mistyped code is rejected instead of silently restoring the wrong place. It is meant to be written on paper or sent in one SMS, and it never leaves the phone.
+- **Welcome back.** Reopening the file offers the exact question the learner stopped at, or a clean start.
+- **Reading tools.** Four text sizes, high contrast, dark screen that follows the phone, read-aloud with the phone's own voice (nothing downloaded), full keyboard operation (Tab/Enter, or 1–4 to answer), visible focus, screen-reader labels, one live region that announces each change, reduced motion, Windows high-contrast rules.
+- **Printable worksheet and teacher's answer key**, generated by the build from the same questions, listing the misconception behind each wrong option. It is in the file even with JavaScript off.
 
-* **The byte budget is a design constraint, not a checklist item.** A carry code, an illustration and
-  read-aloud all wanted to be images or audio files; each was solved with CSS, arithmetic or the
-  device instead.
-* **Diagnosing without a model.** A 32 KB file cannot call an LLM, so the diagnosis lives in the
-  content: each wrong option is authored with the misconception it represents. That also makes the
-  feedback explainable and identical offline.
-* **A progress code a person can copy by hand.** 18 bits of state plus a checksum, base32 without
-  I/L/O/U so 1/l and 0/O cannot be confused on a keypad, and 0/O and 1/I/L are folded on entry.
+**How it was built**
 
-### What I learned
+No framework, no web font, no image files, no audio files: the fraction diagrams are styled `div`s and the audio is the device's own text-to-speech. `build.py` inlines five source files into one HTML document, generates the printable worksheet from the same lesson data, iterates until the printed size is exact, and fails if the output exceeds 160 KB, contains an external reference, or leaves a placeholder behind. `src/logic.js` is a pure state machine (answers, scoring, carry code) so it can be tested headless in QuickJS.
 
-Access is mostly a packaging decision. The same twelve minutes of teaching is either unreachable or
-free depending on what has to be downloaded first.
+**How it was tested**
 
-### What's next
+- **23 automated tests** (`pytest` + QuickJS running the real lesson logic): build budget, zero external references, every item having exactly one right answer and a hint for every wrong one, the full walk to the summary, the inverted item, carry-code round trip and typo rejection, plus the accessibility and worksheet promises.
+- **A browser audit** (`tools/audit.py`, Chromium): no horizontal overflow at 320/360/390/768/1024/1440 px; 0 console errors; 0 HTTP requests; **axe-core 4.10.3: 0 violations** across 7 screens × 390/1440 px × light/dark (28 combinations); lowest text contrast 6.71:1 light and 8.86:1 dark; focus moves to the feedback after a wrong pick, to *Next question* after a right one, and to the question heading on advance; a killed tab resumes at the same question; a carry code restores the same question in a clean browser; `ZZZZZ` is rejected.
+- **A slow-link benchmark** of the four lessons above.
 
-More lessons on the same engine (the content is data), a teacher's printable answer key, and a
-classroom test on a real old phone over 2G — the evaluation this prototype still lacks.
+**Challenges**
 
-### Built with
+- *The byte budget is a design constraint, not a checklist.* A carry code, an illustration and read-aloud all wanted to be files; each was solved with CSS, exact arithmetic or the device instead.
+- *Diagnosing without a model.* A 48 KB file cannot call an LLM, so the diagnosis lives in the content: every wrong option is authored with the misconception it represents, which also makes it explainable and identical offline.
+- *A progress code a person can copy by hand.* 18 bits of state plus a checksum, base32 without I/L/O/U so 1/l and 0/O cannot be confused, with 0/O and 1/I/L folded on entry.
 
-HTML, CSS, vanilla JavaScript, Web Speech API (device voices), localStorage, Python (build + tests),
-pytest, QuickJS (headless logic tests).
+**What I learned**
 
-## Links for the Devpost form
+Access is mostly a packaging decision. The same twelve minutes of teaching is either unreachable or free depending on what has to be downloaded first. Writing the check that fails the build on any external reference was worth more than any feature: it turned "works offline" from a claim into a property.
 
-* Try it out (live): <https://jin010511.github.io/onebar/>
-* Try it out (source): <https://github.com/jin010511/onebar>
-* Single file to download: <https://github.com/jin010511/onebar/blob/main/dist/onebar.html>
-* Video: (optional for this event) — see `demo/onebar-demo.mp4` in this folder; upload to YouTube if we
-  want it as a link, otherwise the live demo and screenshots carry the entry.
+**What still needs work**
 
-## Screenshots (to upload, 3:2)
+One topic only (equivalent fractions, CCSS 4.NF.A.1), English only, no teacher view, no measured learning gains, and no classroom or very old device test yet. Read-aloud depends on the phone having a speech voice; when it has none the button says so instead of doing nothing. The honest evidence here is a build rule, 23 tests, a browser audit and a measured slow-link comparison — not a study.
 
-See `screens/` — concept step, a diagnosed wrong answer, the carry code, high contrast + large text,
-the printed worksheet.
+**Credits and AI disclosure**
 
-## Judges' four criteria — where the evidence is
+No third-party libraries, fonts, images, audio or datasets in the product (the audit script uses axe-core, MPL 2.0, and it is never part of the file a learner opens). Built during the event; no pre-existing project was reused. An AI coding assistant (Pickle, running Claude) wrote the code, tests, audit scripts and demo assets with the author, who chose the learner, the barrier and the constraints; the lesson content and misconception hints were reviewed by hand. Every number in this story is produced by the build, the test suite, `tools/audit.py` or `tools/benchmark_alternatives.py` in the repository.
 
-| Criterion | Evidence |
+**Built with**
+
+HTML, CSS, vanilla JavaScript, Web Speech API (device voices), localStorage, Python (build, worksheet, audit), pytest, QuickJS, Playwright.
+
+### Gallery (3:2, 1500×1000) — 캡션
+
+1. `screens/01-concept.png` — "Concept: one bar cut in two, twice — 1/2 = 2/4 = 4/8 = 8/16."
+2. `screens/02-worked.png` — "The worked example the guided step promises: the rule once, step by step, on the same bar."
+3. `screens/03-diagnosis.png` — "A wrong choice is answered with the misconception behind it, and the learner stays on the question."
+4. `screens/04-two-bars.png` — "A right answer shows both bars: 6/8 = 3/4 before moving on."
+5. `screens/05-carry.png` — "Five characters carry the place, score and reading settings to another phone."
+6. `screens/06-contrast.png` — "Large text and high contrast from the same 48 KB file."
+7. `screens/07-summary.png` — "The summary reports first picks right, not attempts; the carry code is right there."
+8. `screens/08-answer-key.png` — "The printable worksheet's teacher copy: answer and misconception for each question."
+9. Thumbnail: `thumbnail-3x2.png`
+
+### 심사 항목별 증빙 위치 (내부 기록)
+
+| 심사 항목 | 증빙 |
 | --- | --- |
-| Barrier Removed | specific learner, specific barrier (cost + connectivity + a shared device), before/after table, zero-request build rule |
-| Learning Value | one concrete task (decide and make equivalent fractions), concept → guided → practice, misconception feedback instead of answers |
-| Inclusive Experience | keyboard-only path, 1–4 shortcuts, four text sizes, high contrast, device TTS, reduced motion, printable fallback, no account |
-| Working Prototype & Explanation | live URL, 14 automated tests, build byte budget, honest limitations section, AI disclosure |
+| Barrier Removed | 실측 비교표(4개 공개 학습 페이지, 400kbps, 2026-12-15) + 학습자·장벽 서사 + 0요청 빌드 규칙 |
+| Learning Value | 개념→worked example→유도 3문항→연습 5문항, 막대 시각 모델, 오개념 진단, 오답 시 같은 문항 유지, 요약의 정직한 점수, 교사용 답안 |
+| Inclusive Experience | 키보드 전용 경로·1–4 단축키·포커스 이동, 영구 aria-live, 4단계 글자 크기, 고대비·다크·강제색, 기기 TTS(+없을 때 안내), 감소된 모션, 48 KB 저대역, 인쇄 학습지, axe 0건 |
+| Working Prototype & Explanation | 라이브 URL·단일 파일 다운로드, 23개 테스트, 브라우저 감사 수치, 2분 자막 영상 + VTT + 대본, 한계 명시, AI 활용 고지 |

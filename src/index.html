@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OneBar — equivalent fractions in one file, with no signal</title>
-<meta name="description" content="A twelve-minute fractions lesson in a single HTML file: no account, no server, no network requests, works on a shared older phone.">
+<meta name="description" content="A twelve-minute fractions lesson in a single HTML file: no account, no server, no network requests, works on a shared older phone. Print it, or carry your place with a five-character code.">
 <meta name="theme-color" content="#fbfaf7">
 <style>%%STYLES%%</style>
 </head>
@@ -19,12 +19,19 @@
   </div>
 </header>
 <div class="wrap">
-  <main id="main" tabindex="-1"></main>
-  <section class="worksheet" id="worksheet" aria-label="Printable worksheet"></section>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <div id="resume"></div>
+  <main id="main" tabindex="-1"><div id="view"></div></main>
+  <section class="worksheet" id="worksheet" aria-label="Printable worksheet">
+    %%WORKSHEET%%
+  </section>
 </div>
 <noscript>
-  <div class="wrap"><div class="card"><h1>OneBar</h1>
-  <p>This lesson needs JavaScript for the questions. The printable worksheet below is plain HTML and works without it.</p></div></div>
+  <style>.worksheet { display: block; }</style>
+  <div class="wrap"><div class="card">
+    <h1>OneBar — printable worksheet</h1>
+    <p>This page works without JavaScript. With scripting on, the questions are interactive; here the same questions are a worksheet, with the answer key after them, ready to print.</p>
+  </div></div>
 </noscript>
 <script>%%LESSON%%</script>
 <script>%%LOGIC%%</script>

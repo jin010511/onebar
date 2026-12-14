@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OneBar — equivalent fractions in one file, with no signal</title>
-<meta name="description" content="A twelve-minute fractions lesson in a single HTML file: no account, no server, no network requests, works on a shared older phone.">
+<meta name="description" content="A twelve-minute fractions lesson in a single HTML file: no account, no server, no network requests, works on a shared older phone. Print it, or carry your place with a five-character code.">
 <meta name="theme-color" content="#fbfaf7">
 <style>:root {
   --paper: #fbfaf7;
@@ -22,6 +22,7 @@
   --radius: 14px;
   --pad: 20px;
   --root-size: 18px;
+  color-scheme: light;
 }
 
 html[data-size="0"] { --root-size: 16px; }
@@ -29,6 +30,7 @@ html[data-size="1"] { --root-size: 18px; }
 html[data-size="2"] { --root-size: 21px; }
 html[data-size="3"] { --root-size: 25px; }
 
+/* High contrast: black on white, thick rules. Wins over the dark tokens below. */
 html[data-contrast="1"] {
   --paper: #ffffff;
   --card: #ffffff;
@@ -40,6 +42,41 @@ html[data-contrast="1"] {
   --bad: #8a0010;
   --good-bg: #ffffff;
   --bad-bg: #ffffff;
+  color-scheme: light;
+}
+
+/* Dark screen: follows the phone unless the learner chose light or high contrast. */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):not([data-contrast="1"]) {
+    --paper: #12141a;
+    --card: #191c23;
+    --ink: #f2f4f8;
+    --ink-2: #c2c8d2;
+    --line: #3a3f4a;
+    --accent: #8fb0ff;
+    --accent-ink: #0b1020;
+    --good: #8ce0b0;
+    --good-bg: #12261b;
+    --bad: #ff9ba1;
+    --bad-bg: #2a1416;
+    --focus: #ffb86b;
+    color-scheme: dark;
+  }
+}
+html[data-theme="dark"]:not([data-contrast="1"]) {
+  --paper: #12141a;
+  --card: #191c23;
+  --ink: #f2f4f8;
+  --ink-2: #c2c8d2;
+  --line: #3a3f4a;
+  --accent: #8fb0ff;
+  --accent-ink: #0b1020;
+  --good: #8ce0b0;
+  --good-bg: #12261b;
+  --bad: #ff9ba1;
+  --bad-bg: #2a1416;
+  --focus: #ffb86b;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -50,7 +87,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
   line-height: 1.55;
   -webkit-text-size-adjust: 100%;
 }
@@ -82,6 +119,11 @@ body {
   padding: 18px clamp(14px, 4vw, 32px) 48px;
 }
 
+.status {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
 .steps { display: flex; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
 .steps li {
   flex: 1; font-size: 0.72em; color: var(--ink-2);
@@ -103,16 +145,22 @@ h2 { font-size: 1.15em; margin: 0 0 8px; letter-spacing: -0.01em; }
 p { margin: 0 0 12px; }
 .lead { color: var(--ink-2); }
 .small { font-size: 0.82em; color: var(--ink-2); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
 /* ---------- fraction bar ---------- */
 .bar {
   display: flex; height: 76px; border: 2px solid var(--ink); border-radius: 8px;
   overflow: hidden; margin: 14px 0 10px; background: var(--paper);
 }
-.bar .cell { flex: 1; border-right: 1px solid var(--ink); }
+.bar.thin { height: 46px; }
+.bar .cell { flex: 1; border-right: 1px solid var(--ink); min-width: 0; }
 .bar .cell:last-child { border-right: 0; }
 .bar .cell.on { background: var(--accent); }
-html[data-contrast="1"] .bar .cell.on { background: #0033cc; }
+
+.bars { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 4px; }
+.bars .bcol { flex: 1 1 120px; min-width: 96px; }
+.bars .bcol .bar { margin: 6px 0 0; }
+.bars .beq { font-size: 1.5em; font-weight: 700; color: var(--ink-2); }
 
 .fraction {
   display: inline-flex; flex-direction: column; align-items: center;
@@ -130,7 +178,7 @@ button {
   padding: 8px 14px; min-height: 44px;
 }
 button:hover { border-color: var(--ink-2); }
-button:focus-visible, a:focus-visible, input:focus-visible {
+button:focus-visible, a:focus-visible, input:focus-visible, [tabindex="-1"]:focus-visible {
   outline: 3px solid var(--focus); outline-offset: 2px;
 }
 button.primary {
@@ -156,6 +204,13 @@ button.primary:hover { filter: brightness(1.08); }
 .feedback.good { background: var(--good-bg); border-color: var(--good); color: var(--good); }
 .feedback.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
 .feedback b { display: block; margin-bottom: 2px; }
+.feedback:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.worked { border-left: 6px solid var(--accent); }
+.worked-steps { margin: 8px 0 12px; padding-left: 1.4em; }
+.worked-steps li { margin-bottom: 4px; }
+
+.resume { border-left: 6px solid var(--accent); }
 
 .tools {
   display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
@@ -176,7 +231,9 @@ button.primary:hover { filter: brightness(1.08); }
   padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--card); color: var(--ink); width: 9ch; min-height: 44px;
 }
-.carry .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.carry .row { margin-top: 10px; }
+.carry-entry label { display: block; }
+.carry-entry .row { margin-top: 6px; }
 
 .note { font-size: 0.82em; color: var(--ink-2); }
 
@@ -190,17 +247,36 @@ ul.remember li { margin-bottom: 6px; }
 
 /* Printable worksheet: the lesson also has to work when there is no power at all. */
 .worksheet { display: none; }
+.worksheet h2 { margin-top: 0; }
+.ws-q { margin: 0 0 14px; break-inside: avoid; }
+.ws-opts { color: var(--ink-2); }
+.ws-key { break-before: page; }
+.ws-key td { padding: 2px 10px 2px 0; vertical-align: top; font-size: 0.9em; }
+.ws-key table { border-collapse: collapse; }
 
 @media print {
   body { background: #fff; }
-  .top, .steps, .tools, .carry, .skip, .feedback, .option .key { display: none !important; }
-  .card { border: 0; padding: 0; }
+  .top, .steps, .tools, .carry, .skip, .status, #main, #resume { display: none !important; }
+  .wrap { padding: 0; max-width: none; }
   .worksheet { display: block; }
-  .options { grid-template-columns: 1fr 1fr; }
+  .worksheet .card { border: 0; padding: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+}
+
+/* Windows high contrast / forced colours: keep the bar and the state markers visible. */
+@media (forced-colors: active) {
+  .bar { border-color: CanvasText; }
+  .bar .cell { border-color: CanvasText; }
+  .bar .cell.on { background: Highlight; }
+  .steps li[data-state="current"] { border-top-color: Highlight; }
+  .steps li[data-state="done"] { border-top-color: LinkText; }
+  button { border: 1px solid ButtonBorder; }
+  .option .key { border-color: CanvasText; }
+  .feedback.good, .feedback.bad { border: 2px solid CanvasText; }
+  .tools button[aria-pressed="true"] { border: 3px double CanvasText; }
 }
 </style>
 </head>
@@ -209,28 +285,38 @@ ul.remember li { margin-bottom: 6px; }
 <header class="top">
   <div class="brand"><span class="mark" aria-hidden="true"></span>OneBar</div>
   <div class="meta">
-    <span>Whole lesson: <b>32 KB</b></span>
+    <span>Whole lesson: <b>48 KB</b></span>
     <span>Network requests since opening: <b id="requests">0</b></span>
     <span>No account · no server · works offline</span>
   </div>
 </header>
 <div class="wrap">
-  <main id="main" tabindex="-1"></main>
-  <section class="worksheet" id="worksheet" aria-label="Printable worksheet"></section>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <div id="resume"></div>
+  <main id="main" tabindex="-1"><div id="view"></div></main>
+  <section class="worksheet" id="worksheet" aria-label="Printable worksheet">
+    <div class="card"><h2>Worksheet — equivalent fractions</h2><p class="small">Name: ______________________ &nbsp; Date: ____________</p><p class="small">Rule: multiply or divide the top and the bottom by the same number.</p><div class="ws-q"><p><strong>1.</strong> Which fraction is equivalent to 1/3?</p><p class="ws-opts">( ) 2/6 &nbsp; ( ) 2/3 &nbsp; ( ) 1/6 &nbsp; ( ) 3/1</p></div><div class="ws-q"><p><strong>2.</strong> Fill the missing number: 2/5 = ?/15</p><p class="ws-opts">( ) 6 &nbsp; ( ) 4 &nbsp; ( ) 8 &nbsp; ( ) 30</p></div><div class="ws-q"><p><strong>3.</strong> Which pair is equivalent?</p><p class="ws-opts">( ) 3/4 and 9/12 &nbsp; ( ) 2/3 and 4/9 &nbsp; ( ) 1/2 and 2/3 &nbsp; ( ) 4/5 and 5/4</p></div><div class="ws-q"><p><strong>4.</strong> Fill the missing number: 3/4 = ?/8</p><p class="ws-opts">( ) 6 &nbsp; ( ) 5 &nbsp; ( ) 7 &nbsp; ( ) 12</p></div><div class="ws-q"><p><strong>5.</strong> Which fraction is equivalent to 6/8?</p><p class="ws-opts">( ) 3/4 &nbsp; ( ) 12/8 &nbsp; ( ) 6/16 &nbsp; ( ) 8/6</p></div><div class="ws-q"><p><strong>6.</strong> Fill the missing number: 5/6 = ?/12</p><p class="ws-opts">( ) 10 &nbsp; ( ) 11 &nbsp; ( ) 6 &nbsp; ( ) 12</p></div><div class="ws-q"><p><strong>7.</strong> Which one is NOT equivalent to 1/2?</p><p class="ws-opts">( ) 3/6 &nbsp; ( ) 5/10 &nbsp; ( ) 4/8 &nbsp; ( ) 5/8</p></div><div class="ws-q"><p><strong>8.</strong> Fill the missing number: 2/3 = 8/?</p><p class="ws-opts">( ) 12 &nbsp; ( ) 9 &nbsp; ( ) 24 &nbsp; ( ) 4</p></div><p class="small">Remember: multiplying both numbers by the same amount keeps the amount the same; adding the same number to both does not.</p></div><div class="card ws-key"><h2>Answer key (teacher copy)</h2><table><tbody><tr><td><b>1</b></td><td>2/6 — multiply 1 and 3 by 2.</td><td>You multiplied the top by 2 but left the bottom at 3.</td></tr><tr><td><b>2</b></td><td>6 — multiply 2 and 5 by 3.</td><td>You multiplied the bottom by 3 (5 → 15) but the top by 2.</td></tr><tr><td><b>3</b></td><td>3/4 and 9/12 — both numbers multiplied by 3.</td><td>The top doubled but the bottom stayed the same size step.</td></tr><tr><td><b>4</b></td><td>6 — multiply 3 and 4 by 2.</td><td>Adding 1 to each number is not the same as multiplying.</td></tr><tr><td><b>5</b></td><td>3/4 — divide 6 and 8 by 2.</td><td>Only the top doubled, so this fraction is twice as big.</td></tr><tr><td><b>6</b></td><td>10 — multiply 5 and 6 by 2.</td><td>6 → 12 is ×2, not +6.</td></tr><tr><td><b>7</b></td><td>5/8 — 8 ÷ 2 = 4, but 5 is not 2 × 4.</td><td>You picked a pair that does match.</td></tr><tr><td><b>8</b></td><td>12 — multiply 2 and 3 by 4.</td><td>8 came from 2 × 4, so the bottom is 3 × 4 = 12, not 3 × 3.</td></tr></tbody></table><p class="small">The third column is the misconception that wrong choice usually shows.</p></div>
+  </section>
 </div>
 <noscript>
-  <div class="wrap"><div class="card"><h1>OneBar</h1>
-  <p>This lesson needs JavaScript for the questions. The printable worksheet below is plain HTML and works without it.</p></div></div>
+  <style>.worksheet { display: block; }</style>
+  <div class="wrap"><div class="card">
+    <h1>OneBar — printable worksheet</h1>
+    <p>This page works without JavaScript. With scripting on, the questions are interactive; here the same questions are a worksheet, with the answer key after them, ready to print.</p>
+  </div></div>
 </noscript>
 <script>/* OneBar lesson data — equivalent fractions.
  * All content is plain data so the build can inline it into one HTML file.
  * Every wrong option carries the misconception it represents and the hint that answers it.
+ * `stem`/`answer` are the two bars drawn next to the question; `key` is the line a
+ * teacher reads on the printed answer key.
  */
 var LESSON = {
   id: "equivalent-fractions",
   title: "Equivalent fractions",
   goal: "Decide when two fractions are the same amount, and make an equivalent fraction on purpose.",
   minutes: 12,
+  standard: "One standard, one task: CCSS 4.NF.A.1 — explain why a/b is equivalent to (n×a)/(n×b).",
   stages: ["Concept", "Guided", "Practice"],
   concept: {
     heading: "Cut the pieces, keep the amount",
@@ -246,6 +332,8 @@ var LESSON = {
   },
   worked: {
     heading: "Watch one that works",
+    lead: "Before you answer, watch the rule used once. Press Next step.",
+    bars: [{ pieces: 3, shaded: 1 }, { pieces: 6, shaded: 2 }],
     steps: [
       "We want 1/3 written with 6 on the bottom.",
       "3 was multiplied by 2 to become 6.",
@@ -257,6 +345,8 @@ var LESSON = {
     {
       id: "g1", stage: 1,
       prompt: "Which fraction is equivalent to 1/3?",
+      stem: { pieces: 3, shaded: 1 }, answer: { pieces: 6, shaded: 2 },
+      key: "2/6 — multiply 1 and 3 by 2.",
       options: [
         { id: "a", label: "2/6", ok: true },
         { id: "b", label: "2/3", hint: "You multiplied the top by 2 but left the bottom at 3. Both numbers have to be multiplied by the same amount: 1×2 / 3×2 = 2/6." },
@@ -267,6 +357,8 @@ var LESSON = {
     {
       id: "g2", stage: 1,
       prompt: "Fill the missing number: 2/5 = ?/15",
+      stem: { pieces: 5, shaded: 2 }, answer: { pieces: 15, shaded: 6 },
+      key: "6 — multiply 2 and 5 by 3.",
       options: [
         { id: "a", label: "6", ok: true },
         { id: "b", label: "4", hint: "You multiplied the bottom by 3 (5 → 15) but the top by 2. Use the same number on top: 2 × 3 = 6." },
@@ -277,6 +369,7 @@ var LESSON = {
     {
       id: "g3", stage: 1,
       prompt: "Which pair is equivalent?",
+      key: "3/4 and 9/12 — both numbers multiplied by 3.",
       options: [
         { id: "a", label: "3/4 and 9/12", ok: true },
         { id: "b", label: "2/3 and 4/9", hint: "The top doubled but the bottom stayed the same size step. 2/3 = 4/6, not 4/9." },
@@ -287,6 +380,8 @@ var LESSON = {
     {
       id: "p1", stage: 2,
       prompt: "Fill the missing number: 3/4 = ?/8",
+      stem: { pieces: 4, shaded: 3 }, answer: { pieces: 8, shaded: 6 },
+      key: "6 — multiply 3 and 4 by 2.",
       options: [
         { id: "a", label: "6", ok: true },
         { id: "b", label: "5", hint: "Adding 1 to each number is not the same as multiplying. 4 → 8 is ×2, so 3 → 6." },
@@ -297,6 +392,8 @@ var LESSON = {
     {
       id: "p2", stage: 2,
       prompt: "Which fraction is equivalent to 6/8?",
+      stem: { pieces: 8, shaded: 6 }, answer: { pieces: 4, shaded: 3 },
+      key: "3/4 — divide 6 and 8 by 2.",
       options: [
         { id: "a", label: "3/4", ok: true },
         { id: "b", label: "12/8", hint: "Only the top doubled, so this fraction is twice as big. Both numbers divide or multiply together." },
@@ -307,6 +404,8 @@ var LESSON = {
     {
       id: "p3", stage: 2,
       prompt: "Fill the missing number: 5/6 = ?/12",
+      stem: { pieces: 6, shaded: 5 }, answer: { pieces: 12, shaded: 10 },
+      key: "10 — multiply 5 and 6 by 2.",
       options: [
         { id: "a", label: "10", ok: true },
         { id: "b", label: "11", hint: "6 → 12 is ×2, not +6. The top must also be doubled, not increased by 6." },
@@ -317,6 +416,7 @@ var LESSON = {
     {
       id: "p4", stage: 2,
       prompt: "Which one is NOT equivalent to 1/2?",
+      key: "5/8 — 8 ÷ 2 = 4, but 5 is not 2 × 4.",
       options: [
         { id: "a", label: "3/6", ok: false, hint: "" },
         { id: "b", label: "5/10", ok: false, hint: "" },
@@ -331,6 +431,8 @@ var LESSON = {
     {
       id: "p5", stage: 2,
       prompt: "Fill the missing number: 2/3 = 8/?",
+      stem: { pieces: 3, shaded: 2 }, answer: { pieces: 12, shaded: 8 },
+      key: "12 — multiply 2 and 3 by 4.",
       options: [
         { id: "a", label: "12", ok: true },
         { id: "b", label: "9", hint: "8 came from 2 × 4, so the bottom is 3 × 4 = 12, not 3 × 3." },
@@ -534,12 +636,28 @@ var OneBarLogic = (function () {
   "use strict";
 
   var STORAGE = "onebar.v1";
+  var THEME_KEY = "onebar.theme";
+
   var state = OneBarLogic.blank();
-  var ui = { cut: 0, feedback: null, selected: null, carryOpen: false, carryMsg: "", carryErr: false };
+  var ui = {
+    cut: 0,
+    workedStep: 0,
+    feedback: null,
+    done: null,          /* the question just answered correctly, waiting for "Next" */
+    carryOpen: false,
+    carryMsg: "",
+    carryErr: false,
+    resume: null,        /* saved position found on load */
+    firstRight: {},      /* item id -> was the first pick right? (this round only) */
+    focus: null,         /* 'prompt' | 'feedback' | 'next' | 'summary' */
+    theme: "",           /* '' = follow the device, 'dark', 'light' */
+    voiceNote: ""
+  };
   var speaking = false;
 
   function $(sel, root) { return (root || document).querySelector(sel); }
 
+  /* ---------------------------------------------------------------- storage */
   function load() {
     try {
       var raw = window.localStorage.getItem(STORAGE);
@@ -550,6 +668,9 @@ var OneBarLogic = (function () {
         if (typeof saved[keys[i]] === "number") state[keys[i]] = saved[keys[i]];
       }
       if (state.stage > 2) state.stage = 2;
+      if (state.stage > 0 || state.item > 0) {
+        ui.resume = { stage: state.stage, item: state.item };
+      }
     } catch (e) { /* private mode: the lesson still works, it just cannot remember */ }
   }
 
@@ -557,6 +678,19 @@ var OneBarLogic = (function () {
     try { window.localStorage.setItem(STORAGE, JSON.stringify(state)); } catch (e) {}
   }
 
+  function loadTheme() {
+    try { ui.theme = window.localStorage.getItem(THEME_KEY) || ""; } catch (e) { ui.theme = ""; }
+    applyTheme();
+  }
+
+  function applyTheme() {
+    var root = document.documentElement;
+    if (ui.theme) root.setAttribute("data-theme", ui.theme);
+    else root.removeAttribute("data-theme");
+    try { window.localStorage.setItem(THEME_KEY, ui.theme); } catch (e) {}
+  }
+
+  /* ------------------------------------------------------------------- text */
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
@@ -567,7 +701,7 @@ var OneBarLogic = (function () {
    * accessible name never depends on how a screen reader treats spans. */
   function frac(n, d) {
     return '<span class="fraction" aria-hidden="true">' +
-      '<span class="num">' + n + "</span><span class=\"den\">" + d + "</span></span>";
+      '<span class="num">' + n + '</span><span class="den">' + d + "</span></span>";
   }
 
   /* "2/6" -> stacked fraction plus the words "2 over 6"; "6" -> plain number */
@@ -575,6 +709,27 @@ var OneBarLogic = (function () {
     var m = /^(\d+)\s*\/\s*(\d+)$/.exec(label);
     if (!m) return esc(label);
     return '<span class="sr-only">' + m[1] + " over " + m[2] + "</span>" + frac(m[1], m[2]);
+  }
+
+  /* One fraction bar. The shading is the only thing that carries meaning, so the
+   * picture gets a sentence as its accessible name. */
+  function bar(spec, name) {
+    if (!spec) return "";
+    var cells = "", k;
+    for (k = 0; k < spec.pieces; k++) {
+      cells += '<span class="cell' + (k < spec.shaded ? " on" : "") + '"></span>';
+    }
+    return '<div class="bar' + (spec.pieces > 10 ? " thin" : "") + '" role="img" aria-label="' +
+      esc(name) + '">' + cells + "</div>";
+  }
+
+  function barPair(a, b) {
+    return '<div class="bars">' +
+      '<div class="bcol"><span class="small">' + esc(a.label) + "</span>" +
+      bar(a.spec, a.name) + "</div>" +
+      '<div class="beq" aria-hidden="true">=</div>' +
+      '<div class="bcol"><span class="small">' + esc(b.label) + "</span>" +
+      bar(b.spec, b.name) + "</div></div>";
   }
 
   function steps() {
@@ -587,24 +742,24 @@ var OneBarLogic = (function () {
     return '<ol class="steps" aria-label="Lesson steps">' + out + "</ol>";
   }
 
+  /* The feedback card is plain content, not a live region: the one live region on
+   * the page (#status, in the template) is what speaks, so a screen reader hears
+   * the same sentence once. */
   function feedbackHtml() {
-    if (!ui.feedback) return '<div class="feedback sr-only" id="feedback" role="status" aria-live="polite"></div>';
+    if (!ui.feedback) return "";
     var kind = ui.feedback.correct ? "good" : "bad";
     var title = ui.feedback.correct ? "Correct" : "Not yet";
-    return '<div class="feedback ' + kind + '" id="feedback" role="status" aria-live="polite">' +
+    return '<div class="feedback ' + kind + '" id="feedback" tabindex="-1">' +
       "<b>" + title + "</b>" + esc(ui.feedback.text) + "</div>";
   }
 
+  /* ---------------------------------------------------------------- screens */
   function conceptView() {
     var cuts = LESSON.concept.cuts;
     var i = Math.min(ui.cut, cuts.length - 1);
     var c = cuts[i];
-    var cells = "", k;
-    for (k = 0; k < c.pieces; k++) {
-      cells += '<span class="cell' + (k < c.shaded ? " on" : "") + '"></span>';
-    }
     var chain = [];
-    for (k = 0; k <= i; k++) chain.push(renderLabel(cuts[k].shaded + "/" + cuts[k].pieces));
+    for (var k = 0; k <= i; k++) chain.push(renderLabel(cuts[k].shaded + "/" + cuts[k].pieces));
     var more = i < cuts.length - 1
       ? '<button class="primary" data-act="cut">Cut every piece in two</button>'
       : '<button class="primary" data-act="start">Start the guided questions</button>';
@@ -613,46 +768,101 @@ var OneBarLogic = (function () {
       '<div class="card">' +
       "<h2>" + esc(LESSON.concept.heading) + "</h2>" +
       "<p>" + esc(LESSON.concept.lead) + "</p>" +
-      '<div class="bar" role="img" aria-label="Bar of ' + c.pieces + " pieces, " + c.shaded + ' shaded">' + cells + "</div>" +
+      bar({ pieces: c.pieces, shaded: c.shaded }, "Bar of " + c.pieces + " pieces, " + c.shaded + " shaded") +
       '<p class="equation" id="cutline">' + chain.join(" = ") + "</p>" +
-      '<p class="small">' + c.pieces + " pieces, " + c.shaded + " shaded — the highlighted length is the same as 1/2.</p>" +
-      '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap">' + more +
+      '<p class="small">' + c.pieces + " pieces, " + c.shaded + " shaded — the highlighted length is still 1/2.</p>" +
+      '<div class="row">' + more +
       (i > 0 ? '<button data-act="cut-back">Back one cut</button>' : "") + "</div>" +
       "</div>" +
       '<div class="card"><h2>Why it works</h2><p>' + esc(LESSON.concept.rule) + "</p>" +
-      '<p class="note">' + esc(LESSON.concept.counter) + "</p></div>";
+      '<p class="note">' + esc(LESSON.concept.counter) + "</p>" +
+      '<p class="note">' + esc(LESSON.standard) + "</p></div>";
+  }
+
+  /* The worked example the guided step promises. Shown before the first guided
+   * question, one step at a time, on the same bar the concept step used. */
+  function workedHtml() {
+    var w = LESSON.worked;
+    var shown = Math.min(ui.workedStep, w.steps.length);
+    var out = '<div class="card worked"><h2>' + esc(w.heading) + "</h2>" +
+      '<p class="small">' + esc(w.lead) + "</p>";
+    if (shown >= 2) {
+      out += barPair(
+        { label: "1/3", spec: w.bars[0], name: "Bar of 3 pieces, 1 shaded" },
+        { label: "2/6", spec: w.bars[1], name: "Bar of 6 pieces, 2 shaded" }
+      );
+    }
+    out += '<ol class="worked-steps">';
+    for (var i = 0; i < shown; i++) out += "<li>" + esc(w.steps[i]) + "</li>";
+    out += "</ol>";
+    if (shown < w.steps.length) {
+      out += '<button class="primary" data-act="worked-next">' + (shown === 0 ? "Show the first step" : "Next step") + "</button>";
+    } else {
+      out += '<button class="primary" data-act="worked-done">Start question 1</button>';
+    }
+    out += "</div>";
+    return out;
   }
 
   function itemView() {
     var item = OneBarLogic.itemAt(LESSON, state.stage, state.item);
     if (!item) return summaryView();
+    var total = OneBarLogic.itemsForStage(LESSON, state.stage).length;
+
+    /* A question just answered right: show both bars and the next step, instead of
+     * replacing the screen before the learner can see why it was right. */
+    if (ui.done) {
+      var d = ui.done;
+      return '<h1>' + esc(LESSON.title) + "</h1>" +
+        '<p class="lead small">' + esc(LESSON.stages[d.stage]) + " · question " + d.item + " of " + d.total + "</p>" +
+        '<div class="card"><h2 id="prompt" tabindex="-1">' + esc(d.prompt) + "</h2>" +
+        feedbackHtml() +
+        (d.bars || "") +
+        '<div class="row"><button class="primary" data-act="next">' + (d.last ? "See what to remember" : "Next question") + "</button></div></div>";
+    }
+
     var out = '<h1>' + esc(LESSON.title) + "</h1>" +
       '<p class="lead small">' + esc(LESSON.stages[state.stage]) + " · question " +
-      (state.item + 1) + " of " + OneBarLogic.itemsForStage(LESSON, state.stage).length + "</p>" +
-      '<div class="card">' +
-      '<h2 id="prompt">' + esc(item.prompt) + "</h2>" +
-      '<div class="options" role="group" aria-labelledby="prompt">';
+      (state.item + 1) + " of " + total + "</p>";
+    if (state.stage === 1 && state.item === 0 && !ui.feedback) out += workedHtml();
+    out += '<div class="card">' +
+      '<h2 id="prompt" tabindex="-1">' + esc(item.prompt) + "</h2>";
+    if (item.stem) {
+      out += bar(item.stem, "Bar of " + item.stem.pieces + " pieces, " + item.stem.shaded + " shaded");
+    }
+    out += '<div class="options" role="group" aria-labelledby="prompt">';
     for (var i = 0; i < item.options.length; i++) {
       var o = item.options[i];
-      out += '<button class="option" data-act="opt" data-opt="' + esc(o.id) + '">' +
+      out += '<button class="option" data-act="opt" data-opt="' + esc(o.id) + '" aria-keyshortcuts="' + (i + 1) + '">' +
         '<span class="key" aria-hidden="true">' + (i + 1) + "</span>" +
         '<span class="label">' + renderLabel(o.label) + "</span></button>";
     }
     out += "</div>" + feedbackHtml() + "</div>";
+    if (item.note) out += '<p class="note">' + esc(item.note) + "</p>";
     out += '<p class="note">Tip: press 1–4 on a keyboard, or Tab to a choice and press Enter.</p>';
     return out;
   }
 
   function summaryView() {
     var s = OneBarLogic.score(state);
-    var rem = "", i;
+    var ids = Object.keys(ui.firstRight), first = 0, i;
+    for (i = 0; i < ids.length; i++) if (ui.firstRight[ids[i]]) first++;
+    var line;
+    if (ids.length) {
+      line = "First pick right on " + first + " of " + ids.length + " questions. " +
+        "Wrong picks along the way: " + s.wrong + ".";
+    } else {
+      line = "Restored from a carry code: " + s.correct + " correct answers and " + s.wrong + " wrong picks.";
+    }
+    var rem = "";
     for (i = 0; i < LESSON.summary.length; i++) rem += "<li>" + esc(LESSON.summary[i]) + "</li>";
-    return '<h1>Lesson finished</h1>' +
-      '<p class="lead">' + s.correct + " of " + s.answered + " answered correctly first time (" + s.firstTry + "%).</p>" +
+    return '<h1 id="prompt" tabindex="-1">Lesson finished</h1>' +
+      '<p class="lead">' + esc(line) + "</p>" +
       '<div class="card"><h2>What to remember</h2><ul class="remember">' + rem + "</ul>" +
-      '<p class="note" style="margin-top:12px">Carry code for this progress: <code id="carrycode">' + OneBarLogic.encode(state) + "</code></p></div>" +
-      '<div class="card"><h2>Keep going</h2><p>Print the worksheet below to practise with no phone at all, or start again from the first question.</p>' +
-      '<button class="primary" data-act="restart">Start again</button> ' +
+      '<p class="note" style="margin-top:12px">Carry code for this progress: <code>' + OneBarLogic.encode(state) + "</code></p></div>" +
+      '<div class="card"><h2>Keep going</h2>' +
+      "<p>The five practice questions again, with a fresh score — or print the worksheet and answer key to work with no phone at all.</p>" +
+      '<button class="primary" data-act="review">Practise the five questions again</button> ' +
       '<button data-act="print">Print worksheet</button></div>';
   }
 
@@ -662,6 +872,7 @@ var OneBarLogic = (function () {
       '<button data-act="size-" aria-label="Smaller text">A−</button>' +
       '<button data-act="size+" aria-label="Larger text">A+</button>' +
       '<button data-act="contrast" aria-pressed="' + (state.contrast ? "true" : "false") + '">High contrast</button>' +
+      '<button data-act="theme" aria-pressed="' + (ui.theme === "dark" ? "true" : "false") + '">Dark screen</button>' +
       '<button data-act="read" aria-pressed="' + (speaking ? "true" : "false") + '">Read aloud</button>' +
       '<button data-act="print">Print worksheet</button>' +
       '<button data-act="carry">Carry code</button>' +
@@ -674,22 +885,21 @@ var OneBarLogic = (function () {
       "<h2>Carry code</h2>" +
       "<p>Write this code down, or send it in one SMS. Entering it on another phone brings back your place, your score and your reading settings.</p>" +
       "<p>Your code: <code>" + OneBarLogic.encode(state) + "</code></p>" +
-      '<div class="row"><label for="carryin" class="small">Enter a code</label>' +
-      '<input id="carryin" name="carryin" autocomplete="off" inputmode="text" maxlength="9" aria-describedby="carrymsg">' +
-      '<button class="primary" data-act="carry-apply">Use this code</button></div>' +
-      '<p class="small" id="carrymsg" role="status" aria-live="polite"' + (ui.carryErr ? ' style="color:var(--bad)"' : "") + ">" + esc(ui.carryMsg) + "</p>" +
+      '<div class="carry-entry"><label for="carryin" class="small">Enter a code from another phone</label>' +
+      '<div class="row"><input id="carryin" name="carryin" autocomplete="off" inputmode="text" maxlength="9" aria-describedby="carrymsg">' +
+      '<button class="primary" data-act="carry-apply">Use this code</button></div></div>' +
+      '<p class="small" id="carrymsg"' + (ui.carryErr ? ' style="color:var(--bad)"' : "") + ">" + esc(ui.carryMsg) + "</p>" +
       '<p class="note">Codes never leave the phone: this file has no server and makes no requests.</p></div>';
   }
 
-  function worksheet() {
-    var out = "<h2>Worksheet — equivalent fractions</h2><p>Name: ______________________  Date: ____________</p>";
-    var items = LESSON.items;
-    for (var i = 0; i < items.length; i++) {
-      out += '<p><strong>' + (i + 1) + ".</strong> " + esc(items[i].prompt) + "</p><p>" +
-        items[i].options.map(function (o) { return "( ) " + esc(o.label); }).join(" &nbsp; ") + "</p>";
-    }
-    out += "<p>Remember: multiply the top and the bottom by the same number.</p>";
-    return out;
+  function resumeBanner() {
+    if (!ui.resume) return "";
+    var stage = LESSON.stages[Math.min(ui.resume.stage, 2)];
+    return '<div class="card resume" id="resume-card"><h2>Welcome back</h2>' +
+      "<p>You stopped at <b>" + esc(stage) + " · question " + (ui.resume.item + 1) + "</b> on this phone. " +
+      "Pick up there, or start the lesson again.</p>" +
+      '<div class="row"><button class="primary" data-act="resume">Continue where I stopped</button>' +
+      '<button data-act="restart">Start over</button></div></div>';
   }
 
   function render() {
@@ -699,8 +909,9 @@ var OneBarLogic = (function () {
     if (state.stage === 0) body = conceptView();
     else if (state.stage >= 3) body = summaryView();
     else body = itemView();
-    $("#main").innerHTML = steps() + body + tools() + carryPanel();
-    $("#worksheet").innerHTML = worksheet();
+    $("#view").innerHTML = steps() + body;
+    $("#resume").innerHTML = resumeBanner();
+    $("#view").insertAdjacentHTML("beforeend", tools() + carryPanel());
     var meter = $("#requests");
     if (meter) {
       var n = 0;
@@ -711,13 +922,38 @@ var OneBarLogic = (function () {
       } catch (e) { n = 0; }
       meter.textContent = String(n);
     }
+    var target = null;
+    if (ui.focus === "prompt") target = $("#prompt");
+    else if (ui.focus === "feedback") target = $("#feedback");
+    else if (ui.focus === "next") target = $('[data-act="next"]');
+    else if (ui.focus === "worked") target = $('[data-act="worked-next"], [data-act="worked-done"]');
+    ui.focus = null;
+    if (target && target.focus) target.focus({ preventScroll: false });
+  }
+
+  /* -------------------------------------------------------------- speaking */
+  var lastStatus = "";
+  function setStatus(text) {
+    var el = $("#status");
+    if (!el) return;
+    if (text === lastStatus) text = text + "\u200B";  /* so a repeated sentence still announces */
+    lastStatus = text;
+    el.textContent = "";
+    window.setTimeout(function () { el.textContent = text; }, 30);
+  }
+
+  function voicesReady() {
+    try {
+      return !!(window.speechSynthesis && window.speechSynthesis.getVoices().length);
+    } catch (e) { return false; }
   }
 
   function announce(text) {
-    if (!("speechSynthesis" in window)) return;
+    setStatus(text);
+    if (!speaking) return;
     try {
+      if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
-      if (!speaking) return;
       var u = new SpeechSynthesisUtterance(text);
       u.rate = 0.95;
       window.speechSynthesis.speak(u);
@@ -732,17 +968,41 @@ var OneBarLogic = (function () {
     return item.prompt + ". Choices: " + opts;
   }
 
+  /* ---------------------------------------------------------------- actions */
   function choose(optionId) {
+    var item = OneBarLogic.itemAt(LESSON, state.stage, state.item);
+    if (!item) return;
     var res = OneBarLogic.answer(state, LESSON, optionId);
     if (!res.option) return;
+    if (!(item.id in ui.firstRight)) ui.firstRight[item.id] = !!res.correct;
+    var answeredStage = state.stage, answeredItem = state.item + 1;
+    var total = OneBarLogic.itemsForStage(LESSON, state.stage).length;
     state = res.state;
-    ui.selected = optionId;
-    ui.feedback = { correct: res.correct, text: res.feedback };
     save();
-    render();
-    announce(res.feedback);
-    var fb = $("#feedback");
-    if (fb && fb.focus) { fb.setAttribute("tabindex", "-1"); fb.focus({ preventScroll: true }); }
+    if (res.correct) {
+      var good = item.options.filter(function (o) { return o.ok; })[0];
+      var stemLabel = item.stem ? (item.stem.shaded + "/" + item.stem.pieces) : "";
+      ui.feedback = { correct: true, text: res.feedback };
+      ui.done = {
+        prompt: item.prompt, stage: answeredStage, item: answeredItem, total: total,
+        last: state.stage >= 3,
+        bars: item.stem && item.answer
+          ? barPair(
+              { label: stemLabel, spec: item.stem, name: "Bar of " + item.stem.pieces + " pieces, " + item.stem.shaded + " shaded" },
+              { label: good.label, spec: item.answer, name: "Bar of " + item.answer.pieces + " pieces, " + item.answer.shaded + " shaded" }
+            )
+          : ""
+      };
+      ui.focus = "next";
+      render();
+      announce("Correct. " + (ui.done.last ? "That was the last question." : "Press Next question to continue."));
+    } else {
+      ui.done = null;
+      ui.feedback = { correct: false, text: res.feedback };
+      ui.focus = "feedback";
+      render();
+      announce("Not yet. " + res.feedback);
+    }
   }
 
   function applyCarry(value) {
@@ -751,15 +1011,23 @@ var OneBarLogic = (function () {
       ui.carryMsg = "That code did not check out. Five characters, no spaces — check for a swapped 0/O or 1/I.";
       ui.carryErr = true;
       render();
-      return;
+      setStatus(ui.carryMsg);
+      return false;
     }
+    if (s.stage > 2) s.stage = 2;
     state = s;
     ui.cut = 0;
     ui.feedback = null;
-    ui.carryMsg = "Loaded. You are at " + LESSON.stages[Math.min(state.stage, 2)] + ".";
+    ui.done = null;
+    ui.firstRight = {};
+    ui.resume = null;
+    ui.carryMsg = "Loaded. You are at " + LESSON.stages[Math.min(state.stage, 2)] + ", question " + (state.item + 1) + ".";
     ui.carryErr = false;
+    ui.focus = "prompt";
     save();
     render();
+    setStatus(ui.carryMsg);
+    return true;
   }
 
   document.addEventListener("click", function (ev) {
@@ -768,30 +1036,56 @@ var OneBarLogic = (function () {
     var act = el.getAttribute("data-act");
     if (act === "opt") {
       choose(el.getAttribute("data-opt"));
+    } else if (act === "next") {
+      ui.done = null; ui.feedback = null; ui.focus = "prompt"; render();
     } else if (act === "cut") {
-      ui.cut = Math.min(ui.cut + 1, LESSON.concept.cuts.length - 1); render();
+      ui.cut = Math.min(ui.cut + 1, LESSON.concept.cuts.length - 1); ui.focus = "prompt"; render();
     } else if (act === "cut-back") {
       ui.cut = Math.max(ui.cut - 1, 0); render();
     } else if (act === "start") {
-      state.stage = 1; state.item = 0; ui.feedback = null; save(); render();
+      state.stage = 1; state.item = 0; ui.feedback = null; ui.done = null; ui.workedStep = 0;
+      save(); render();
     } else if (act === "restart") {
-      state = OneBarLogic.blank(); ui.cut = 0; ui.feedback = null; save(); render();
+      state = OneBarLogic.blank(); ui.cut = 0; ui.feedback = null; ui.done = null;
+      ui.resume = null; ui.firstRight = {}; ui.workedStep = 0; save(); render();
+    } else if (act === "resume") {
+      ui.resume = null; ui.focus = "prompt"; render();
+      announce("Continuing at " + LESSON.stages[Math.min(state.stage, 2)] + ", question " + (state.item + 1) + ".");
+    } else if (act === "worked-next") {
+      ui.workedStep = Math.min(ui.workedStep + 1, LESSON.worked.steps.length); ui.focus = "worked"; render();
+    } else if (act === "worked-done") {
+      ui.workedStep = LESSON.worked.steps.length; ui.focus = "prompt"; render();
+    } else if (act === "review") {
+      state = OneBarLogic.blank();
+      state.stage = 2; state.item = 0;
+      ui.feedback = null; ui.done = null; ui.firstRight = {}; save(); ui.focus = "prompt"; render();
+      announce("Practice again, question 1 of 5.");
     } else if (act === "size+") {
-      state.size = Math.min(3, state.size + 1); save(); render();
+      state.size = Math.min(3, state.size + 1); save(); render(); setStatus("Text size " + (state.size + 1) + " of 4.");
     } else if (act === "size-") {
-      state.size = Math.max(0, state.size - 1); save(); render();
+      state.size = Math.max(0, state.size - 1); save(); render(); setStatus("Text size " + (state.size + 1) + " of 4.");
     } else if (act === "contrast") {
       state.contrast = state.contrast ? 0 : 1;
-      document.documentElement.setAttribute("data-contrast", state.contrast ? "1" : "0");
       save(); render();
+      setStatus(state.contrast ? "High contrast on." : "High contrast off.");
+    } else if (act === "theme") {
+      ui.theme = ui.theme === "dark" ? "light" : "dark";
+      applyTheme(); render();
+      setStatus(ui.theme === "dark" ? "Dark screen on." : "Light screen on.");
     } else if (act === "read") {
+      if (!speaking && !voicesReady()) {
+        ui.voiceNote = "This device has no speech voice installed, so reading aloud cannot start. Your phone's screen reader still reads the page.";
+        setStatus(ui.voiceNote);
+        return;
+      }
       speaking = !speaking;
-      if (!speaking) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      try { if (!speaking) window.speechSynthesis.cancel(); } catch (e) {}
       render();
       if (speaking) announce(currentSpeech());
     } else if (act === "print") {
       window.print();
     } else if (act === "carry") {
+      if (!ui.carryOpen) { ui.carryMsg = ""; ui.carryErr = false; }
       ui.carryOpen = !ui.carryOpen; render();
       var input = $("#carryin"); if (input) input.focus();
     } else if (act === "carry-apply") {
@@ -802,7 +1096,7 @@ var OneBarLogic = (function () {
   document.addEventListener("keydown", function (ev) {
     var tag = (ev.target && ev.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || ev.metaKey || ev.ctrlKey || ev.altKey) return;
-    if (ev.key >= "1" && ev.key <= "4" && state.stage >= 1 && state.stage <= 2) {
+    if (ev.key >= "1" && ev.key <= "4" && state.stage >= 1 && state.stage <= 2 && !ui.done) {
       var item = OneBarLogic.itemAt(LESSON, state.stage, state.item);
       if (!item) return;
       var idx = Number(ev.key) - 1;
@@ -811,12 +1105,24 @@ var OneBarLogic = (function () {
   });
 
   load();
+  loadTheme();
   render();
+  if (ui.resume) {
+    setStatus("You have a lesson in progress on this phone. Continue where you stopped, or start over.");
+  }
+  try {
+    if (window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = function () { if (!voicesReady()) ui.voiceNote = ""; };
+    }
+  } catch (e) {}
+
   window.OneBar = {
-    view: function () { return document.getElementById("main").innerHTML; },
+    view: function () { return document.getElementById("view").innerHTML; },
     state: function () { return state; },
+    ui: function () { return ui; },
     choose: choose,
-    applyCarry: applyCarry
+    applyCarry: applyCarry,
+    status: function () { return document.getElementById("status").textContent; }
   };
 })();
 </script>

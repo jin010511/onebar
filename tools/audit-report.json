@@ -1,0 +1,194 @@
+{
+  "url": "file:///workspace/contest-board/projects/accessed-hacks-2026/dist/onebar.html",
+  "bytes": 48733,
+  "checks": {
+    "layout": {
+      "320": {
+        "viewport": 320,
+        "scrollWidth": 320,
+        "overflowX": false,
+        "wide": [],
+        "undersized": [],
+        "http_requests": [],
+        "console_errors": [],
+        "page_errors": [],
+        "failed_requests": []
+      },
+      "360": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "overflowX": false,
+        "wide": [],
+        "undersized": [],
+        "http_requests": [],
+        "console_errors": [],
+        "page_errors": [],
+        "failed_requests": []
+      },
+      "390": {
+        "viewport": 390,
+        "scrollWidth": 390,
+        "overflowX": false,
+        "wide": [],
+        "undersized": [],
+        "http_requests": [],
+        "console_errors": [],
+        "page_errors": [],
+        "failed_requests": []
+      },
+      "768": {
+        "viewport": 768,
+        "scrollWidth": 768,
+        "overflowX": false,
+        "wide": [],
+        "undersized": [],
+        "http_requests": [],
+        "console_errors": [],
+        "page_errors": [],
+        "failed_requests": []
+      },
+      "1024": {
+        "viewport": 1024,
+        "scrollWidth": 1024,
+        "overflowX": false,
+        "wide": [],
+        "undersized": [],
+        "http_requests": [],
+        "console_errors": [],
+        "page_errors": [],
+        "failed_requests": []
+      },
+      "1440": {
+        "viewport": 1440,
+        "scrollWidth": 1440,
+        "overflowX": false,
+        "wide": [],
+        "undersized": [],
+        "http_requests": [],
+        "console_errors": [],
+        "page_errors": [],
+        "failed_requests": []
+      }
+    },
+    "axe": {
+      "light-390": {
+        "concept": [],
+        "worked": [],
+        "question": [],
+        "wrong": [],
+        "correct": [],
+        "carry": [],
+        "summary": [],
+        "console_errors": [],
+        "page_errors": []
+      },
+      "light-1440": {
+        "concept": [],
+        "worked": [],
+        "question": [],
+        "wrong": [],
+        "correct": [],
+        "carry": [],
+        "summary": [],
+        "console_errors": [],
+        "page_errors": []
+      },
+      "dark-390": {
+        "concept": [],
+        "worked": [],
+        "question": [],
+        "wrong": [],
+        "correct": [],
+        "carry": [],
+        "summary": [],
+        "console_errors": [],
+        "page_errors": []
+      },
+      "dark-1440": {
+        "concept": [],
+        "worked": [],
+        "question": [],
+        "wrong": [],
+        "correct": [],
+        "carry": [],
+        "summary": [],
+        "console_errors": [],
+        "page_errors": []
+      }
+    },
+    "keyboard": {
+      "first_tab": "A:Skip to the lesson",
+      "focus_ring": {
+        "width": "3px",
+        "style": "solid",
+        "color": "rgb(180, 83, 9)"
+      },
+      "tab_stops": [
+        "button|Cut every piece in two",
+        "button|Smaller text",
+        "button|Larger text",
+        "button|High contrast",
+        "button|Dark screen",
+        "button|Read aloud",
+        "button|Print worksheet",
+        "button|Carry code",
+        "body|Skip to the lesson\n\n  OneB",
+        "a|Skip to the lesson"
+      ],
+      "after_wrong_pick": {
+        "active": "DIV#feedback",
+        "status": "Not yet. You multiplied the bottom by 3 (5 → 15) but the top by 2. Use the same number on top: 2 × 3 = 6.",
+        "text": "Not yetYou multiplied the bottom by 3 (5 → 15) but the top by 2. Use the same number on top: 2 × 3 = 6."
+      },
+      "after_right_pick": {
+        "active": "BUTTON[next]",
+        "status": "Correct. Press Next question to continue."
+      },
+      "after_next": {
+        "active": "H2#prompt",
+        "heading": "Which pair is equivalent?"
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    "session": {
+      "fresh_browser": {
+        "stage": 0,
+        "item": 0,
+        "banner": false
+      },
+      "after_tab_killed": {
+        "stage": 2,
+        "item": 3,
+        "correct": 5,
+        "banner": true,
+        "banner_text": "Welcome backYou stopped at Practice · question 4 on this phone. Pick up there, or start the lesson again.Continue where I stoppedStart over"
+      },
+      "carry_code": "EA11R",
+      "carry_on_another_phone": {
+        "stage": 2,
+        "item": 3,
+        "correct": 5,
+        "heading": "Which one is NOT equivalent to 1/2?"
+      },
+      "bad_code_rejected": {
+        "stage": 2,
+        "item": 3,
+        "msg": "",
+        "carrymsg": "That code did not check out. Five characters, no spaces — check for a swapped 0/O or 1/I."
+      }
+    },
+    "contrast": {
+      "light": {
+        "min": 6.71,
+        "failures": [],
+        "text_nodes": 86
+      },
+      "dark": {
+        "min": 8.86,
+        "failures": [],
+        "text_nodes": 86
+      }
+    }
+  }
+}
